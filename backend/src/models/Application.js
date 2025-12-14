@@ -43,9 +43,10 @@ Application.init({
     defaultValue: 'pending'
   },
   match_score: {
-    type: DataTypes.DECIMAL(3, 2),
+    type: DataTypes.DECIMAL(5, 2),
     allowNull: true,
-    defaultValue: null
+    defaultValue: null,
+    comment: 'Score de compatibilité en pourcentage (0-100)'
   },
   matched_skills: {
     type: DataTypes.JSON,

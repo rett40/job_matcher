@@ -19,7 +19,7 @@ function normalizeSkills(skills) {
 /**
  * Matching basique (fallback)
  */
-export function matchCVToJob(cvData, jobData) {
+function matchCVToJob(cvData, jobData) {
   const cvSkills = normalizeSkills(cvData.skills || []);
   const jobSkills = normalizeSkills(jobData.required_skills || []);
 
@@ -39,7 +39,13 @@ export function matchCVToJob(cvData, jobData) {
     match_score: parseFloat(score.toFixed(2)),
     matched_skills: matchedSkills,
     missing_skills: missingSkills,
-    cv_skills: cvSkills
+    cv_skills: cvSkills,
+    total_experience_years: 0,
+    education_match: {},
+    experience_match: {},
+    analysis: {}
   };
 }
+
+module.exports = { matchCVToJob };
 

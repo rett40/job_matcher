@@ -53,12 +53,26 @@ class MLService {
         }
       };
 
+      console.log('📤 Sending ML request:', {
+        cv_url: cvUrl,
+        job_description_length: jobData.description?.length || 0,
+        skills_count: jobData.skills?.length || 0
+      });
+
       const response = await this.client.post('/analyze', requestData);
+      
+      console.log('📥 ML Response received:', {
+        match_score: response.data.match_score,
+        matched_skills_count: response.data.matched_skills?.length || 0,
+        missing_skills_count: response.data.missing_skills?.length || 0
+      });
+
       return this.formatMLResponse(response.data);
     } catch (error) {
       console.error('ML Service analyzeCVSync error:', error.message);
       
       if (error.response) {
+        console.error('ML API Error details:', error.response.data);
         throw new Error(`ML API Error: ${error.response.data.detail || error.response.statusText}`);
       } else if (error.request) {
         throw new Error('ML Service is not reachable. Please check if the service is running.');
@@ -128,23 +142,37 @@ class MLService {
 
     // Si c'est un chemin relatif, le convertir en chemin absolu
     if (!path.isAbsolute(cvPath)) {
-      cvPath = path.join(process.cwd(), cvPath);
+      // Si le chemin commence par ../, on part du répertoire backend
+      if (cvPath.startsWith('..')) {
+        cvPath = path.resolve(__dirname, cvPath);
+      } else {
+        cvPath = path.join(process.cwd(), cvPath);
+      }
     }
+
+    // Normaliser le chemin pour Windows
+    cvPath = path.normalize(cvPath);
 
     // Vérifier que le fichier existe
     if (!fs.existsSync(cvPath)) {
       throw new Error(`CV file not found: ${cvPath}`);
     }
 
-    // Pour le développement local, utiliser file://
-    // En production, utiliser une URL publique
-    if (process.env.NODE_ENV === 'production' && process.env.CV_BASE_URL) {
-      const filename = path.basename(cvPath);
-      return `${process.env.CV_BASE_URL}/${filename}`;
+    // Utiliser une URL HTTP pour que l'API Python puisse accéder au fichier
+    // Même en développement, cela fonctionne si le backend sert les fichiers statiques
+    const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:4000';
+    const filename = path.basename(cvPath);
+    
+    // Extraire le chemin relatif depuis le dossier uploads
+    const uploadsIndex = cvPath.indexOf('uploads');
+    if (uploadsIndex !== -1) {
+      const relativePath = cvPath.substring(uploadsIndex).replace(/\\/g, '/');
+      return `${BACKEND_URL}/${relativePath}`;
     }
-
-    // En développement, utiliser le chemin absolu
-    return cvPath;
+    
+    // Si on ne trouve pas "uploads" dans le chemin, utiliser le nom de fichier
+    // et supposer qu'il est dans uploads/cv/
+    return `${BACKEND_URL}/uploads/cv/${filename}`;
   }
 
   /**
