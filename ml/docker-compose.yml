@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # API FastAPI
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - ./uploads:/app/uploads
+    environment:
+      - CELERY_BROKER_URL=amqp://guest:guest@rabbitmq:5672//
+      - CELERY_RESULT_BACKEND=rpc://
+    depends_on:
+      - rabbitmq
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  # RabbitMQ (Message Broker)
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  # Celery Worker
+  celery-worker:
+    build: .
+    volumes:
+      - .:/app
+      - ./uploads:/app/uploads
+    environment:
+      - CELERY_BROKER_URL=amqp://guest:guest@rabbitmq:5672//
+      - CELERY_RESULT_BACKEND=rpc://
+    depends_on:
+      - rabbitmq
+    command: celery -A src.tasks.celery_app worker --loglevel=info --concurrency=4
+
+  # Flower (Monitoring Celery)
+  flower:
+    build: .
+    ports:
+      - "5555:5555"
+    volumes:
+      - .:/app
+    environment:
+      - CELERY_BROKER_URL=amqp://guest:guest@rabbitmq:5672//
+      - CELERY_RESULT_BACKEND=rpc://
+    depends_on:
+      - rabbitmq
+      - celery-worker
+    command: celery -A src.tasks.celery_app flower --port=5555
+
+volumes:
+  rabbitmq_data:
+

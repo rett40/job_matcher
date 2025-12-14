@@ -1,0 +1,28 @@
+{
+  "python": ["python3", "python 3", "py"],
+  "javascript": ["js", "ecmascript", "es6", "es2015"],
+  "typescript": ["ts"],
+  "machine learning": ["ml", "machine-learning", "ai", "artificial intelligence"],
+  "deep learning": ["dl", "neural networks", "neural networks"],
+  "react": ["reactjs", "react.js"],
+  "node.js": ["nodejs", "node", "nodejs"],
+  "rest api": ["rest", "restful", "restful api", "api"],
+  "sql": ["structured query language", "database", "db"],
+  "nosql": ["non-relational database", "document database"],
+  "docker": ["containerization", "containers"],
+  "kubernetes": ["k8s", "container orchestration"],
+  "ci/cd": ["continuous integration", "continuous deployment", "cicd", "ci cd"],
+  "devops": ["dev ops", "development operations"],
+  "git": ["version control", "vcs", "version control system"],
+  "agile": ["agile methodology", "agile development"],
+  "scrum": ["scrum methodology", "scrum framework"],
+  "tdd": ["test-driven development", "test driven development"],
+  "ui/ux": ["user interface", "user experience", "ui design", "ux design"],
+  "data analysis": ["data analytics", "analytics", "data science"],
+  "project management": ["pm", "project manager", "program management"],
+  "communication": ["verbal communication", "written communication", "interpersonal skills"],
+  "leadership": ["team leadership", "leading teams", "management"],
+  "problem solving": ["problem-solving", "troubleshooting", "debugging"],
+  "time management": ["time management skills", "organizational skills"]
+}
+
